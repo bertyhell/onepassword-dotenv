@@ -10,7 +10,7 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
 const program: Command = new Command();
 
 program
-	.name('opdotenv')
+	.name('onepassword-dotenv')
 	.description(
 		'Run a command with the fields of a 1Password item injected as env vars.\n\n' +
 			'Each field with a label becomes an env var with that label as its name. ' +
@@ -31,7 +31,7 @@ program
 	.option('--vault <vault>', 'vault to look up the item in')
 	.option('--no-masking', 'do not mask secrets in the command output')
 	.passThroughOptions()
-	.showHelpAfterError('(run opdotenv --help for usage)')
+	.showHelpAfterError('(run onepassword-dotenv --help for usage)')
 	.addHelpText(
 		'after',
 		`
@@ -42,15 +42,15 @@ If op says the item isn't an item, it is probably in another account than op's d
 pass --account (run "op account list" to see your accounts) or set OP_ACCOUNT.
 
 Examples:
-  $ opdotenv "My app - dev" npm run dev
-  $ opdotenv --overrides .env.local "My app - dev" npm run dev
-  $ opdotenv "My app - dev" --overrides .env.local -- node server.js --port 3000
-  $ opdotenv --account my-team.1password.com --vault Development "My app - dev" npm test
-  $ opdotenv "My app - dev" --account my-team.1password.com -- npm test
+  $ onepassword-dotenv "My app - dev" npm run dev
+  $ onepassword-dotenv --overrides .env.local "My app - dev" npm run dev
+  $ onepassword-dotenv "My app - dev" --overrides .env.local -- node server.js --port 3000
+  $ onepassword-dotenv --account my-team.1password.com --vault Development "My app - dev" npm test
+  $ onepassword-dotenv "My app - dev" --account my-team.1password.com -- npm test
 
 In package.json:
   "scripts": {
-    "dev": "opdotenv --overrides .env.local \\"My app - dev\\" vite"
+    "dev": "onepassword-dotenv --overrides .env.local \\"My app - dev\\" vite"
   }
 
 Requires the 1Password CLI (op): https://developer.1password.com/docs/cli/get-started/`,

@@ -17,8 +17,8 @@ const VALUE_OPTIONS: Record<string, ValueOption> = {
 };
 
 /**
- * Options after the item name are passed through to the command, so opdotenv's own options given between
- * the item and the command (`opdotenv <item> --account my.1password.com --overrides .env <command>`)
+ * Options after the item name are passed through to the command, so onepassword-dotenv's own options given between
+ * the item and the command (`onepassword-dotenv <item> --account my.1password.com --overrides .env <command>`)
  * have to be taken off here. A `--` separator after them is removed too.
  */
 export function splitCommand(args: string[]): SplitCommand {

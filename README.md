@@ -1,4 +1,4 @@
-# opdotenv
+# onepassword-dotenv
 
 Run a command with the fields of a [1Password](https://1password.com) item injected as env vars, using the
 [1Password CLI](https://developer.1password.com/docs/cli/) (`op`).
@@ -6,7 +6,7 @@ Run a command with the fields of a [1Password](https://1password.com) item injec
 Keep your project's env vars in a single 1Password item instead of `.env` files on every developer's machine:
 
 ```bash
-opdotenv "My app - dev" npm run dev
+onepassword-dotenv "My app - dev" npm run dev
 ```
 
 - Every field of the item that has a label becomes an env var, with the label as its name.
@@ -19,8 +19,6 @@ opdotenv "My app - dev" npm run dev
 
 You need Node.js 22.12 or newer and the [1Password CLI](https://developer.1password.com/docs/cli/get-started/),
 signed in (`op signin`, or the 1Password desktop app integration).
-
-The package is called `onepassword-dotenv`, the command it installs is `opdotenv`.
 
 ```bash
 npm install --save-dev onepassword-dotenv
@@ -35,7 +33,7 @@ npm install --global onepassword-dotenv
 ## Usage
 
 ```
-opdotenv [options] <item> [--] <command> [args...]
+onepassword-dotenv [options] <item> [--] <command> [args...]
 ```
 
 | Argument / option        | Description                                                                                       |
@@ -50,25 +48,25 @@ opdotenv [options] <item> [--] <command> [args...]
 | `-h, --help`             | Show the help.                                                                                    |
 
 The options can go before or right after `<item>`. Everything after them is the command, including its own options, so
-`opdotenv "My item" node --version` runs `node --version`. Put `--` before the command when in doubt.
+`onepassword-dotenv "My item" node --version` runs `node --version`. Put `--` before the command when in doubt.
 
-The exit code of `opdotenv` is the exit code of the command.
+The exit code of `onepassword-dotenv` is the exit code of the command.
 
 ### Examples
 
 ```bash
 # Run the dev server with the env vars of the "My app - dev" item
-opdotenv "My app - dev" npm run dev
+onepassword-dotenv "My app - dev" npm run dev
 
 # Values in .env.local win over the ones in 1Password
-opdotenv --overrides .env.local "My app - dev" npm run dev
+onepassword-dotenv --overrides .env.local "My app - dev" npm run dev
 
 # The same, with the option after the item and -- before the command
-opdotenv "My app - dev" --overrides .env.local -- node server.js --port 3000
+onepassword-dotenv "My app - dev" --overrides .env.local -- node server.js --port 3000
 
 # Use a specific account and vault
-opdotenv --account my-team.1password.com --vault Development "My app - dev" npm test
-opdotenv "My app - dev" --account my-team.1password.com -- npm test
+onepassword-dotenv --account my-team.1password.com --vault Development "My app - dev" npm test
+onepassword-dotenv "My app - dev" --account my-team.1password.com -- npm test
 ```
 
 In `package.json`:
@@ -76,7 +74,7 @@ In `package.json`:
 ```json
 {
   "scripts": {
-    "dev": "opdotenv --overrides .env.local \"My app - dev\" vite"
+    "dev": "onepassword-dotenv --overrides .env.local \"My app - dev\" vite"
   }
 }
 ```

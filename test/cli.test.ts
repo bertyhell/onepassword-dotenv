@@ -17,7 +17,7 @@ const printEnv = [
 	'--',
 ];
 
-function opdotenv(...args: string[]) {
+function runCli(...args: string[]) {
 	const result = spawnSync(process.execPath, [cli, ...args], {
 		encoding: 'utf8',
 		env: { ...process.env, OP_ACCOUNT: '', PATH: `${fixtures}${delimiter}${process.env.PATH}` },
@@ -30,13 +30,13 @@ function opdotenv(...args: string[]) {
 	};
 }
 
-describe('opdotenv', { skip: process.platform === 'win32' && 'fake op is a shell script' }, () => {
+describe('onepassword-dotenv', { skip: process.platform === 'win32' && 'fake op is a shell script' }, () => {
 	let tempDir: string;
 	let overridesFile: string;
 
 	before(() => {
 		chmodSync(join(fixtures, 'op'), 0o755);
-		tempDir = mkdtempSync(join(tmpdir(), 'opdotenv-test-'));
+		tempDir = mkdtempSync(join(tmpdir(), 'onepassword-dotenv-test-'));
 		overridesFile = join(tempDir, '.env.local');
 		writeFileSync(overridesFile, 'API_KEY=local-key\nLOCAL_ONLY=yes\n');
 	});
@@ -44,7 +44,7 @@ describe('opdotenv', { skip: process.platform === 'win32' && 'fake op is a shell
 	after(() => rmSync(tempDir, { recursive: true, force: true }));
 
 	it('injects the item fields', () => {
-		const result = opdotenv('My item', ...printEnv);
+		const result = runCli('My item', ...printEnv);
 		assert.equal(result.status, 0, result.stderr);
 		assert.deepEqual(result.json(), {
 			API_URL: 'https://api.example.com',
@@ -63,7 +63,7 @@ describe('opdotenv', { skip: process.platform === 'win32' && 'fake op is a shell
 		['short, before the item', ['-o', '<file>', 'My item']],
 	] as const) {
 		it(`applies overrides given ${name}`, () => {
-			const result = opdotenv(...args.map((arg) => arg.replace('<file>', overridesFile)), ...printEnv);
+			const result = runCli(...args.map((arg) => arg.replace('<file>', overridesFile)), ...printEnv);
 			assert.equal(result.status, 0, result.stderr);
 			const env = result.json();
 			assert.equal(env.API_KEY, 'local-key');
@@ -73,63 +73,63 @@ describe('opdotenv', { skip: process.platform === 'win32' && 'fake op is a shell
 	}
 
 	it('ignores an overrides file that does not exist', () => {
-		const result = opdotenv('--overrides', join(tempDir, 'missing'), 'My item', ...printEnv);
+		const result = runCli('--overrides', join(tempDir, 'missing'), 'My item', ...printEnv);
 		assert.equal(result.status, 0, result.stderr);
 		assert.equal(result.json().API_KEY, 'resolved(op://vault1/item1/f2)');
 	});
 
 	it('passes options after the item to the command', () => {
-		const result = opdotenv('My item', ...printEnv, '--help', '--version', '-o', 'x');
+		const result = runCli('My item', ...printEnv, '--help', '--version', '-o', 'x');
 		assert.equal(result.status, 0, result.stderr);
 		assert.deepEqual(result.json().args, ['--help', '--version', '-o', 'x']);
 	});
 
 	it('accepts -- before the command', () => {
-		const result = opdotenv('My item', '--', ...printEnv, '--port', '3000');
+		const result = runCli('My item', '--', ...printEnv, '--port', '3000');
 		assert.equal(result.status, 0, result.stderr);
 		assert.deepEqual(result.json().args, ['--port', '3000']);
 	});
 
 	it('passes --account and --no-masking to op run', () => {
-		const result = opdotenv('--account', 'team.example.com', '--no-masking', 'My item', ...printEnv);
+		const result = runCli('--account', 'team.example.com', '--no-masking', 'My item', ...printEnv);
 		assert.equal(result.status, 0, result.stderr);
 		assert.equal(result.json().OP_RUN_ARGS, '--account team.example.com --no-masking');
 	});
 
 	it('accepts --account and --no-masking right after the item', () => {
-		const result = opdotenv('My item', '--account=team.example.com', '--no-masking', '--', ...printEnv);
+		const result = runCli('My item', '--account=team.example.com', '--no-masking', '--', ...printEnv);
 		assert.equal(result.status, 0, result.stderr);
 		assert.equal(result.json().OP_RUN_ARGS, '--account team.example.com --no-masking');
 	});
 
 	it('exits with the exit code of the command', () => {
-		const result = opdotenv('My item', process.execPath, '-e', 'process.exit(3)');
+		const result = runCli('My item', process.execPath, '-e', 'process.exit(3)');
 		assert.equal(result.status, 3);
 	});
 
 	it('fails when the item does not exist', () => {
-		const result = opdotenv('Unknown', ...printEnv);
+		const result = runCli('Unknown', ...printEnv);
 		assert.equal(result.status, 1);
 		assert.match(result.stderr, /could not get item "Unknown"/);
 		assert.match(result.stderr, /pass --account/);
 	});
 
 	it('fails without a command', () => {
-		const result = opdotenv('My item');
+		const result = runCli('My item');
 		assert.equal(result.status, 1);
 		assert.match(result.stderr, /missing required argument 'command'/);
 	});
 
 	it('fails without an item', () => {
-		const result = opdotenv();
+		const result = runCli();
 		assert.equal(result.status, 1);
 		assert.match(result.stderr, /missing required argument 'item'/);
 	});
 
 	it('shows help', () => {
-		const result = opdotenv('--help');
+		const result = runCli('--help');
 		assert.equal(result.status, 0);
-		assert.match(result.stdout, /Usage: opdotenv \[options\] <item> \[--\] <command> \[args\.\.\.\]/);
+		assert.match(result.stdout, /Usage: onepassword-dotenv \[options\] <item> \[--\] <command> \[args\.\.\.\]/);
 		assert.match(result.stdout, /--overrides <file>/);
 		assert.match(result.stdout, /Examples:/);
 	});

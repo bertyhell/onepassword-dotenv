@@ -23,7 +23,7 @@ function opNotFound(error: unknown): boolean {
 }
 
 const OP_NOT_FOUND =
-	'opdotenv: the 1Password CLI (op) was not found on your PATH. Install it: https://developer.1password.com/docs/cli/get-started/';
+	'onepassword-dotenv: the 1Password CLI (op) was not found on your PATH. Install it: https://developer.1password.com/docs/cli/get-started/';
 
 function readOverrides(file?: string): Record<string, string | undefined> {
 	if (!file || !existsSync(file)) {
@@ -43,10 +43,10 @@ function getItem(options: RunOptions): OpItem {
 		if (opNotFound(error)) {
 			console.error(OP_NOT_FOUND);
 		} else {
-			console.error(`opdotenv: could not get item "${options.item}" from 1Password`);
+			console.error(`onepassword-dotenv: could not get item "${options.item}" from 1Password`);
 			if (!options.account) {
 				console.error(
-					'opdotenv: if the item is in another account than your default one, pass --account <sign-in address> ' +
+					'onepassword-dotenv: if the item is in another account than your default one, pass --account <sign-in address> ' +
 						'(see "op account list") or set OP_ACCOUNT',
 				);
 			}
@@ -65,10 +65,10 @@ export function run(options: RunOptions): void {
 	const { secretRefs, plainEnv, skipped } = buildItemEnv(item, overrides);
 
 	for (const label of skipped) {
-		console.error(`opdotenv: skipping field "${label}": not a valid env var name`);
+		console.error(`onepassword-dotenv: skipping field "${label}": not a valid env var name`);
 	}
 
-	const tempDir = mkdtempSync(join(tmpdir(), 'opdotenv-'));
+	const tempDir = mkdtempSync(join(tmpdir(), 'onepassword-dotenv-'));
 	const envFile = join(tempDir, '.env');
 	writeFileSync(envFile, secretRefs, { mode: 0o600 });
 	const cleanUp = () => rmSync(tempDir, { recursive: true, force: true });
@@ -90,7 +90,7 @@ export function run(options: RunOptions): void {
 
 	child.on('error', (error) => {
 		cleanUp();
-		console.error(opNotFound(error) ? OP_NOT_FOUND : `opdotenv: ${error.message}`);
+		console.error(opNotFound(error) ? OP_NOT_FOUND : `onepassword-dotenv: ${error.message}`);
 		process.exit(1);
 	});
 

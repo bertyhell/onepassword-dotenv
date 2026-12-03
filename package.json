@@ -20,7 +20,7 @@
   "author": "Bert Verhelst",
   "type": "module",
   "bin": {
-    "opdotenv": "dist/cli.js"
+    "onepassword-dotenv": "dist/cli.js"
   },
   "files": [
     "dist"
