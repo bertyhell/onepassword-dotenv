@@ -47,8 +47,8 @@ opdotenv [options] <item> [--] <command> [args...]
 | `-v, --version`          | Show the version number.                                                                          |
 | `-h, --help`             | Show the help.                                                                                    |
 
-Options after `<item>` belong to the command, so `opdotenv "My item" node --version` runs `node --version`. The one
-exception is `--overrides` given right after the item. Put `--` before the command when in doubt.
+The options can go before or right after `<item>`. Everything after them is the command, including its own options, so
+`opdotenv "My item" node --version` runs `node --version`. Put `--` before the command when in doubt.
 
 The exit code of `opdotenv` is the exit code of the command.
 
@@ -66,6 +66,7 @@ opdotenv "My app - dev" --overrides .env.local -- node server.js --port 3000
 
 # Use a specific account and vault
 opdotenv --account my-team.1password.com --vault Development "My app - dev" npm test
+opdotenv "My app - dev" --account my-team.1password.com -- npm test
 ```
 
 In `package.json`:
@@ -90,6 +91,15 @@ Create an item (any category, for example *API Credential* or *Secure Note*) and
 
 Labels must be valid env var names (letters, digits and `_`, not starting with a digit). Fields with other labels are
 skipped with a warning.
+
+### "isn't an item"
+
+When `op` says the item isn't an item, it is most likely in another 1Password account than `op`'s default one. Pass
+the account with `--account` (`op account list` shows your accounts), or set it for your shell:
+
+```bash
+export OP_ACCOUNT=my-team.1password.com
+```
 
 ### Overrides file
 

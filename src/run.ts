@@ -44,6 +44,12 @@ function getItem(options: RunOptions): OpItem {
 			console.error(OP_NOT_FOUND);
 		} else {
 			console.error(`opdotenv: could not get item "${options.item}" from 1Password`);
+			if (!options.account) {
+				console.error(
+					'opdotenv: if the item is in another account than your default one, pass --account <sign-in address> ' +
+						'(see "op account list") or set OP_ACCOUNT',
+				);
+			}
 		}
 		process.exit(1);
 	}

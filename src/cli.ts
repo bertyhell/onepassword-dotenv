@@ -35,14 +35,18 @@ program
 	.addHelpText(
 		'after',
 		`
-Options after <item> are passed to the command, except --overrides directly after <item>.
-Use -- to separate the command when in doubt.
+The options above can go before or right after <item>. Everything after them is the command,
+so options of the command are passed to it. Use -- to separate the command when in doubt.
+
+If op says the item isn't an item, it is probably in another account than op's default one:
+pass --account (run "op account list" to see your accounts) or set OP_ACCOUNT.
 
 Examples:
   $ opdotenv "My app - dev" npm run dev
   $ opdotenv --overrides .env.local "My app - dev" npm run dev
   $ opdotenv "My app - dev" --overrides .env.local -- node server.js --port 3000
   $ opdotenv --account my-team.1password.com --vault Development "My app - dev" npm test
+  $ opdotenv "My app - dev" --account my-team.1password.com -- npm test
 
 In package.json:
   "scripts": {
@@ -58,14 +62,15 @@ Requires the 1Password CLI (op): https://developer.1password.com/docs/cli/get-st
 		} catch (error) {
 			program.error(`error: ${(error as Error).message}`);
 		}
-		const overrides = split.overrides ?? options.overrides;
-		if (!split.command.length) {
-			program.error('error: missing required argument \'command\'');
+		const { command, ...splitOptions } = split;
+		const merged = { ...options, ...splitOptions };
+		if (!command.length) {
+			program.error("error: missing required argument 'command'");
 		}
-		if (overrides === '') {
+		if (merged.overrides === '') {
 			program.error('error: --overrides needs a file path');
 		}
-		run({ ...options, item, command: split.command, overrides });
+		run({ ...merged, item, command });
 	});
 
 program.parse();

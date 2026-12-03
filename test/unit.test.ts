@@ -7,7 +7,6 @@ describe('splitCommand', () => {
 	it('returns the command as is', () => {
 		assert.deepEqual(splitCommand(['npm', 'run', 'dev', '--port', '3000']), {
 			command: ['npm', 'run', 'dev', '--port', '3000'],
-			overrides: undefined,
 		});
 	});
 
@@ -36,13 +35,28 @@ describe('splitCommand', () => {
 		});
 	});
 
+	it('takes off --account, --vault and --no-masking', () => {
+		assert.deepEqual(splitCommand(['--account', 'team.1password.com', '--vault=Dev', '--no-masking', '-o', '.env', '--', 'npm', 'start']), {
+			command: ['npm', 'start'],
+			overrides: '.env',
+			account: 'team.1password.com',
+			vault: 'Dev',
+			masking: false,
+		});
+	});
+
+	it('leaves unknown options to the command', () => {
+		assert.deepEqual(splitCommand(['--port', '3000', 'x']), { command: ['--port', '3000', 'x'] });
+	});
+
 	it('leaves --overrides after the command to the command', () => {
 		assert.deepEqual(splitCommand(['tool', '--overrides', 'x']).command, ['tool', '--overrides', 'x']);
 		assert.deepEqual(splitCommand(['--', '--overrides', 'x']).command, ['--overrides', 'x']);
 	});
 
 	it('throws when the file is missing', () => {
-		assert.throws(() => splitCommand(['--overrides']), /argument missing/);
+		assert.throws(() => splitCommand(['--overrides']), /'--overrides <file>' argument missing/);
+		assert.throws(() => splitCommand(['--account']), /'--account <account>' argument missing/);
 	});
 });
 

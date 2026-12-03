@@ -96,6 +96,12 @@ describe('opdotenv', { skip: process.platform === 'win32' && 'fake op is a shell
 		assert.equal(result.json().OP_RUN_ARGS, '--account team.example.com --no-masking');
 	});
 
+	it('accepts --account and --no-masking right after the item', () => {
+		const result = opdotenv('My item', '--account=team.example.com', '--no-masking', '--', ...printEnv);
+		assert.equal(result.status, 0, result.stderr);
+		assert.equal(result.json().OP_RUN_ARGS, '--account team.example.com --no-masking');
+	});
+
 	it('exits with the exit code of the command', () => {
 		const result = opdotenv('My item', process.execPath, '-e', 'process.exit(3)');
 		assert.equal(result.status, 3);
@@ -105,6 +111,7 @@ describe('opdotenv', { skip: process.platform === 'win32' && 'fake op is a shell
 		const result = opdotenv('Unknown', ...printEnv);
 		assert.equal(result.status, 1);
 		assert.match(result.stderr, /could not get item "Unknown"/);
+		assert.match(result.stderr, /pass --account/);
 	});
 
 	it('fails without a command', () => {
