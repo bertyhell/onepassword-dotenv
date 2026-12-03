@@ -1,5 +1,5 @@
 {
-  "name": "opdotenv",
+  "name": "onepassword-dotenv",
   "version": "0.1.1",
   "description": "Run a command with the fields of a 1Password item injected as env vars, using the 1Password CLI",
   "keywords": [

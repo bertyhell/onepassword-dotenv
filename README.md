@@ -20,14 +20,16 @@ opdotenv "My app - dev" npm run dev
 You need Node.js 22.12 or newer and the [1Password CLI](https://developer.1password.com/docs/cli/get-started/),
 signed in (`op signin`, or the 1Password desktop app integration).
 
+The package is called `onepassword-dotenv`, the command it installs is `opdotenv`.
+
 ```bash
-npm install --save-dev opdotenv
+npm install --save-dev onepassword-dotenv
 ```
 
 or globally:
 
 ```bash
-npm install --global opdotenv
+npm install --global onepassword-dotenv
 ```
 
 ## Usage
