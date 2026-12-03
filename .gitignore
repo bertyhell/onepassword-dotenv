@@ -3,4 +3,3 @@ dist/
 *.tgz
 .env
 .env.*
-load-envs.mjs
