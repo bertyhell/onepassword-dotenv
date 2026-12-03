@@ -1,0 +1,48 @@
+{
+  "name": "opdotenv",
+  "version": "0.1.0",
+  "description": "Run a command with the fields of a 1Password item injected as env vars, using the 1Password CLI",
+  "keywords": [
+    "1password",
+    "op",
+    "dotenv",
+    "env",
+    "secrets",
+    "cli"
+  ],
+  "homepage": "https://github.com/bertyhell/opdotenv#readme",
+  "bugs": "https://github.com/bertyhell/opdotenv/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bertyhell/opdotenv.git"
+  },
+  "license": "MIT",
+  "author": "Bert Verhelst",
+  "type": "module",
+  "bin": {
+    "opdotenv": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "prepublishOnly": "npm run build",
+    "release:patch": "node scripts/release.ts patch",
+    "release:minor": "node scripts/release.ts minor",
+    "release:major": "node scripts/release.ts major"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "bump-package-versions": "^1.0.7",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// Fake 1Password CLI for the tests.
+// `op item get` prints a canned item, `op run` resolves the secret references with fake values and runs the command.
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+
+const args = process.argv.slice(2);
+
+if (args[0] === 'item' && args[1] === 'get') {
+	if (args[2] !== 'My item') {
+		console.error(`[ERROR] "${args[2]}" isn't an item.`);
+		process.exit(1);
+	}
+	console.log(
+		JSON.stringify({
+			id: 'item1',
+			vault: { id: 'vault1' },
+			fields: [
+				{ id: 'username', type: 'STRING', purpose: 'USERNAME', label: 'username', value: 'me' },
+				{ id: 'f1', type: 'STRING', label: 'API_URL', value: 'https://api.example.com' },
+				{ id: 'f2', type: 'CONCEALED', label: 'API_KEY', value: 'secret-key' },
+				{ id: 'f3', type: 'CONCEALED', label: 'DB_PASSWORD', value: 'secret-db' },
+				{ id: 'f4', type: 'STRING', label: 'not valid', value: 'x' },
+			],
+		}),
+	);
+	process.exit(0);
+}
+
+if (args[0] === 'run') {
+	const separator = args.indexOf('--');
+	const envFileArg = args.slice(0, separator).find((arg) => arg.startsWith('--env-file='));
+	const refs = parseEnv(readFileSync(envFileArg.slice('--env-file='.length), 'utf8'));
+	const env = { ...process.env, OP_RUN_ARGS: args.slice(1, separator).filter((arg) => arg !== envFileArg).join(' ') };
+	for (const [name, ref] of Object.entries(refs)) {
+		env[name] = `resolved(${ref})`;
+	}
+	const [command, ...commandArgs] = args.slice(separator + 1);
+	const result = spawnSync(command, commandArgs, { stdio: 'inherit', env });
+	process.exit(result.status ?? 1);
+}
+
+console.error(`fake op: unexpected arguments: ${args.join(' ')}`);
+process.exit(2);
